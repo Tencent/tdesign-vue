@@ -6,6 +6,66 @@ docClass: timeline
 ---
 
 
+## 🌈 1.17.0 `2026-11-27` 
+### 🚀 Features
+- `Checkbox`: 优化组件内部图标实现为 SVG 资源，提高展示一致性，提高展示一致性，有覆盖原伪元素实现的业务请注意此变更 ⚠️  @uyarn ([#3940](https://github.com/Tencent/tdesign-vue/pull/3940))
+### 🐞 Bug Fixes
+- `Cascader`: 修复下拉面板打开后动态禁用组件时仍可选择选项并触发 change 事件的问题 @Xapollon430 ([#3939](https://github.com/Tencent/tdesign-vue/pull/3939))
+- `DatePicker`: 
+    - 修复周模式下多选的异常问题 @uyarn ([#3970](https://github.com/Tencent/tdesign-vue/pull/3970))
+    - 修复 `allow-input` 下手动输入 disableDate 禁用日期仍可确认的问题 @lnuxe ([#3955](https://github.com/Tencent/tdesign-vue/pull/3955))
+
+
+## 🌈 1.16.3 `2026-10-28` 
+### 🐞 Bug Fixes
+- `fix`: 优化 1.16.2 版本的兼容性问题 @uyarn ([#3926](https://github.com/Tencent/tdesign-vue/pull/3926))
+
+
+## 🌈 1.16.2 `2026-10-28` 
+### 🚀 Features
+- `Tree`: 
+    - 新增 `checkAllAffectedBy`，用于控制禁用子节点是否参与父节点全选、半选状态判断 @RSS1102 ([#3914](https://github.com/Tencent/tdesign-vue/pull/3914))
+   - 新增支持 bigint 类型的节点值及滚动定位，修复零值节点操作和混合类型键的树数据查询异常。 @RSS1102 ([#3915](https://github.com/Tencent/tdesign-vue/pull/3915))
+- `TreeSelect`: 新增支持 bigint 类型的选中值、回显及事件回传。 @RSS1102 ([#3915](https://github.com/Tencent/tdesign-vue/pull/3915))
+- `Cascader`: 新增支持 bigint 类型的选中值，正确处理 `0n` 回显及 Vue2 节点渲染 @RSS1102 ([#3915](https://github.com/Tencent/tdesign-vue/pull/3915))
+### 🐞 Bug Fixes
+- `Icon`: 修复 usb 原始图标的图层 ID 错误导致在深色模式下渲染错误的问题 @uyarn ([#298](https://github.com/Tencent/tdesign-icons/pull/298))([#3885](https://github.com/Tencent/tdesign-vue/pull/3885))
+- `TreeSelect`: 修复自定义 keys 下对象选中值回显、标签移除及 children 别名递归查找异常的问题。 @RSS1102 ([#3916](https://github.com/Tencent/tdesign-vue/pull/3916))
+- `Cascader`: 修复多选值不在选项中时渲染报错、异步加载后 loading 画面残留的问题。 @RSS1102 ([#3913](https://github.com/Tencent/tdesign-vue/pull/3913))
+### 📝 Documentation
+- `Comment`: 修正 `avatar` 属性的类型描述，移除不受支持的 AvatarProps 类型 @liweijie0812 ([#3923](https://github.com/Tencent/tdesign-vue/pull/3923))
+- `Site`:  新增全站及单组件的 llm.txt @liweijie0812 ([#3889](https://github.com/Tencent/tdesign-vue/pull/3889))
+
+
+
+
+## 🌈 1.16.1 `2026-07-29` 
+### 🐞 Bug Fixes
+- `Menu`: 修复 `1.16.0` 版本新增折叠功能导致复合菜单场景下顶部菜单错误展示的问题 @uyarn ([#3869](https://github.com/Tencent/tdesign-vue/pull/3869))
+
+
+## 🌈 1.16.0 `2026-07-28` 
+### 🚀 Features
+- `Swiper`: 新增支持 `cardScale` API @RylanBot ([#3769](https://github.com/Tencent/tdesign-vue/pull/3769))
+- `HeadMenu`: 支持横向菜单过多时自动折叠隐藏并展示更多按钮的效果 @uyarn ([#3865](https://github.com/Tencent/tdesign-vue/pull/3865))
+### 🐞 Bug Fixes
+- `menu`: 修复存在浏览器插件意外触发 `mouseleave` 事件，导致 submenu 不能正确选中的问题 @RSS1102 ([#3862](https://github.com/Tencent/tdesign-vue/pull/3862))
+- `Slider`: 修复初始化时精度计算错误的问题 @RylanBot ([#3769](https://github.com/Tencent/tdesign-vue/pull/3769))
+- `Swiper`: 修复 type='card' 时，宽度计算不稳定的问题 @RylanBot ([#3769](https://github.com/Tencent/tdesign-vue/pull/3769))
+
+
+
+## 🌈 1.15.2 `2026-07-14` 
+### 🚀 Features
+- `Icon`: 新增 `star`、`star-1` 图标，优化`chat`、`thumb-up` 图标绘制效果 @uyarn  ([#3859](https://github.com/Tencent/tdesign-vue/pull/3859))
+### 🐞 Bug Fixes
+- `Button`: 优化 outline 和 dashed button 在 hover 下的背景色 @RADWIMPS426 ([common#2569](https://github.com/Tencent/tdesign-common/pull/2569))
+- `Menu`: 修复子菜单悬停显隐时序导致子菜单无法选中的问题 @RSS1102 ([#3857](https://github.com/Tencent/tdesign-vue/pull/3857))
+- `TagInput`: 修复带 label 且已有 tag 时输入内容垂直对齐偏差的问题 @DaZuiZui  ([common#2564](https://github.com/Tencent/tdesign-common/pull/2564))
+- `Tree`: 修复可拖拽节点拖至禁用节点上下方时提示线未正确显示的问题 @RylanBot ([common#2532](https://github.com/Tencent/tdesign-common/pull/2532))
+
+
+
 ## 🌈 1.15.1 `2026-06-18` 
 ### 🚀 Features
 - `InputNumber`: 新增 `autofocus` 属性 @betavs ([#3845](https://github.com/Tencent/tdesign-vue/pull/3845))
