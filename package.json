@@ -161,7 +161,7 @@
     "gray-matter": "^4.0.3",
     "husky": "^7.0.4",
     "hyphenate": "^0.2.4",
-    "jsdom": "^26.0.0",
+    "jsdom": "^31.0.1",
     "less": "4.4.2",
     "lint-staged": "^13.2.2",
     "mockdate": "^3.0.2",
