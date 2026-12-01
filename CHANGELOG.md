@@ -6,6 +6,11 @@ docClass: timeline
 ---
 
 
+## 🌈 1.17.1 `2026-12-01` 
+### 🐞 Bug Fixes
+- `Tabs`: 修复选中项的 nav bar 在视图变化的场景下计算位置错误的问题 @uyarn ([#3973](https://github.com/Tencent/tdesign-vue/pull/3973))
+
+
 ## 🌈 1.17.0 `2026-11-27` 
 ### 🚀 Features
 - `Checkbox`: 优化组件内部图标实现为 SVG 资源，提高展示一致性，提高展示一致性，有覆盖原伪元素实现的业务请注意此变更 ⚠️  @uyarn ([#3940](https://github.com/Tencent/tdesign-vue/pull/3940))
