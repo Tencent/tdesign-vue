@@ -1,4 +1,3 @@
-import { debounce } from 'lodash-es';
 import {
   ChevronLeftIcon as TdChevronLeftIcon,
   ChevronRightIcon as TdChevronRightIcon,
@@ -176,24 +175,12 @@ export default mixins(classPrefixMixins, getGlobalIconMixins()).extend({
           }
           return ['width', 'left'];
         };
-        let offset = 0;
         const { activeElement } = this;
         if (!activeElement) return {};
 
         const [sizePropName, offsetPropName] = getPropName();
-        let i = 0;
-        for (; i < this.navs.length; i++) {
-          if (this.navs[i].active) {
-            break;
-          }
-          offset
-            += (this.$refs[`tabItem${i}`] as unknown as ComponentPublicInstance)?.$el?.[
-              `client${firstUpperCase(sizePropName)}`
-            ] || 0;
-        }
-
         return {
-          [offsetPropName]: `${offset}px`,
+          [offsetPropName]: `${activeElement[`offset${firstUpperCase(offsetPropName)}`] || 0}px`,
           [sizePropName]: `${activeElement?.[`client${firstUpperCase(sizePropName)}`] || 0}px`,
         };
       };
@@ -201,9 +188,22 @@ export default mixins(classPrefixMixins, getGlobalIconMixins()).extend({
     },
 
     watchDomChange() {
-      const onResize = debounce(() => {
+      const onResize = () => {
+        // 尺寸变化时直接对齐，保留点击切换标签时的过渡动画。
+        const elements = [this.$refs.navBar, this.$refs.navsWrap].filter(Boolean) as HTMLElement[];
+        elements.forEach((element) => {
+          element.style.setProperty('transition', 'none');
+        });
         this.getMaxScrollLeft();
-      }, 300);
+        this.moveActiveTabIntoView();
+        this.calculateNavBarStyle();
+        this.$nextTick(() => {
+          elements.forEach((element) => {
+            element.getBoundingClientRect();
+            element.style.removeProperty('transition');
+          });
+        });
+      };
       window.addEventListener('resize', onResize);
       this.$once('beforeDestroy', () => {
         window.removeEventListener('resize', onResize);
@@ -360,7 +360,7 @@ export default mixins(classPrefixMixins, getGlobalIconMixins()).extend({
     },
     renderNavBar() {
       if (this.theme === 'card') return null;
-      return <div class={this.navBarClass} style={this.navBarStyle}></div>;
+      return <div ref="navBar" class={this.navBarClass} style={this.navBarStyle}></div>;
     },
   },
   mounted() {
