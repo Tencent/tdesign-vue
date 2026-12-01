@@ -8,7 +8,6 @@ import handleDragSort from './utils/handleDragSort';
 import TTabPanel from './tab-panel';
 import TTabNavItem from './tab-nav-item';
 import { emitEvent } from '../utils/event';
-import { firstUpperCase } from '../utils/helper';
 import tabProps from './props';
 import { renderTNodeJSX } from '../utils/render-tnode';
 import { getClassPrefixMixins, getGlobalIconMixins } from '../config-provider/config-receiver';
@@ -176,12 +175,25 @@ export default mixins(classPrefixMixins, getGlobalIconMixins()).extend({
           return ['width', 'left'];
         };
         const { activeElement } = this;
-        if (!activeElement) return {};
+        const navsWrap = this.$refs.navsWrap as HTMLElement;
+        if (!activeElement || !navsWrap) return {};
 
         const [sizePropName, offsetPropName] = getPropName();
+        const isVertical = sizePropName === 'height';
+        const activeRect = activeElement.getBoundingClientRect();
+        const wrapRect = navsWrap.getBoundingClientRect();
+        const wrapLayoutSize = isVertical ? navsWrap.offsetHeight : navsWrap.offsetWidth;
+        const wrapRectSize = isVertical ? wrapRect.height : wrapRect.width;
+
+        // offsetWidth/offsetHeight 为取整值，差值小于 1px 时视为无缩放，避免取整误差被放大
+        const scale = wrapLayoutSize && Math.abs(wrapRectSize - wrapLayoutSize) >= 1 ? wrapRectSize / wrapLayoutSize : 1;
+        const offset = isVertical
+          ? (activeRect.top - wrapRect.top) / scale - navsWrap.clientTop
+          : (activeRect.left - wrapRect.left) / scale - navsWrap.clientLeft;
+        const size = (isVertical ? activeRect.height : activeRect.width) / scale;
         return {
-          [offsetPropName]: `${activeElement[`offset${firstUpperCase(offsetPropName)}`] || 0}px`,
-          [sizePropName]: `${activeElement?.[`client${firstUpperCase(sizePropName)}`] || 0}px`,
+          [offsetPropName]: `${offset}px`,
+          [sizePropName]: `${size}px`,
         };
       };
       this.navBarStyle = getNavBarStyle();
@@ -212,6 +224,8 @@ export default mixins(classPrefixMixins, getGlobalIconMixins()).extend({
       if (!(window as Window & { ResizeObserver?: any }).ResizeObserver) return;
       const resizeObserver = new (window as Window & { ResizeObserver?: any }).ResizeObserver(onResize);
       resizeObserver.observe(this.$refs.navsContainer);
+      // 容器尺寸不变、仅标签宽度变化（如字体加载完成、label 变化）时也需要重新计算
+      if (this.$refs.navsWrap) resizeObserver.observe(this.$refs.navsWrap);
       this.$once('beforeDestroy', () => {
         resizeObserver.disconnect();
       });
