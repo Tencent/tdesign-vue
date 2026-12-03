@@ -3,6 +3,7 @@ import {
 } from '@vue/composition-api';
 import { isFunction } from 'lodash-es';
 import { CreateElement } from 'vue';
+import { VirtualXRenderItem, VIRTUAL_X_PLACEHOLDER_STYLE } from './hooks/useVirtualScrollX';
 import { getColumnFixedStyles } from './hooks/useFixed';
 import { RowAndColFixedPosition, BaseTableColumns, ThRowspanAndColspan } from './interface';
 import useClassName from './hooks/useClassName';
@@ -13,6 +14,7 @@ import { formatClassNames } from './utils';
 import { AttachNode } from '../common';
 
 export interface TheadProps {
+  virtualXColumns?: VirtualXRenderItem[];
   classPrefix?: string;
   ellipsisOverlayClassName?: string;
   // 是否固定表头
@@ -44,6 +46,7 @@ export default defineComponent({
   name: 'THead',
 
   props: {
+    virtualXColumns: Array as PropType<TheadProps['virtualXColumns']>,
     ellipsisOverlayClassName: String,
     isFixedHeader: Boolean,
     thDraggable: Boolean,
@@ -133,7 +136,7 @@ export default defineComponent({
       const thBorderMap = new Map<any, boolean>();
       const thRowspanAndColspan = this.spansAndLeafNodes.rowspanAndColspanMap;
       return this.thList.map((row, rowIndex) => {
-        const thRow = row.map((col: BaseTableColumns[0], index: number) => {
+        const renderTh = (col: BaseTableColumns[0], index: number) => {
           // 因合并单行表头，跳过
           if (this.colspanSkipMap[col.colKey]) return null;
           const rowspanAndColspan = thRowspanAndColspan.get(col);
@@ -224,7 +227,14 @@ export default defineComponent({
               </div>
             </th>
           );
-        });
+        };
+        const thRow = this.virtualXColumns
+          ? this.virtualXColumns.map((item) => item.type === 'placeholder' ? (
+                <th key={item.key} data-virtual-x-placeholder="true" style={VIRTUAL_X_PLACEHOLDER_STYLE}></th>
+          ) : (
+            renderTh(item.col, item.colIndex)
+          ))
+          : row.map(renderTh);
         return <tr key={rowIndex}>{thRow}</tr>;
       });
     };

@@ -3,6 +3,7 @@ import {
 } from '@vue/composition-api';
 import { CreateElement } from 'vue';
 import { camelCase, get, pick } from 'lodash-es';
+import { VirtualXRenderItem } from './hooks/useVirtualScrollX';
 import TrElement, { TrProps, ROW_LISTENERS, TABLE_PROPS } from './tr';
 import { useConfig } from '../config-provider/useConfig';
 import { useTNodeJSX } from '../hooks/tnode';
@@ -15,6 +16,7 @@ import { VirtualScrollConfig } from '../hooks/useVirtualScrollNew';
 
 export const ROW_AND_TD_LISTENERS = ROW_LISTENERS.concat('cell-click');
 export interface TableBodyProps extends BaseTableProps {
+  virtualXColumns?: VirtualXRenderItem[];
   classPrefix: string;
   ellipsisOverlayClassName: string;
   // 固定列 left/right 具体值
@@ -63,6 +65,7 @@ export default defineComponent({
   name: 'TBody',
 
   props: {
+    virtualXColumns: Array as PropType<TableBodyProps['virtualXColumns']>,
     classPrefix: String,
     ellipsisOverlayClassName: String,
     data: Array as PropType<TableBodyProps['data']>,
@@ -135,7 +138,7 @@ export default defineComponent({
       const tableWidth = this.bordered ? this.tableWidth - 2 : this.tableWidth;
       return (
         <tr class={[this.tableBaseClass.emptyRow, { [this.tableFullRowClasses.base]: this.isWidthOverflow }]}>
-          <td colspan={columns.length}>
+          <td colspan={this.virtualXColumns?.length || columns.length}>
             <div
               class={[this.tableBaseClass.empty, { [this.tableFullRowClasses.innerFullRow]: this.isWidthOverflow }]}
               style={this.isWidthOverflow ? { width: `${tableWidth}px` } : {}}
@@ -174,7 +177,7 @@ export default defineComponent({
       );
     };
 
-    const columnLength = this.columns.length;
+    const columnLength = this.virtualXColumns?.length || this.columns.length;
     const dataLength = this.data?.length;
     const trNodeList: JSX.Element[] = [];
 
@@ -201,6 +204,7 @@ export default defineComponent({
         dataLength,
         skipSpansMap: this.skipSpansMap,
         virtualConfig: this.virtualConfig,
+        virtualXColumns: this.virtualXColumns,
         active: (this.activeRow as Array<string | number>)?.includes(rowValue),
         isHover: this.hoverRow === rowValue,
         ...pick(this.$props, properties),
@@ -230,6 +234,7 @@ export default defineComponent({
         const p = {
           row,
           index: rowIndex,
+          colspan: columnLength,
           columns: this.columns,
           tableWidth: this.tableWidth,
           isWidthOverflow: this.isWidthOverflow,

@@ -2,6 +2,7 @@ import {
   SetupContext, h, defineComponent, PropType, toRefs,
 } from '@vue/composition-api';
 import { get, isFunction, isString } from 'lodash-es';
+import { VirtualXRenderItem, VIRTUAL_X_PLACEHOLDER_STYLE } from './hooks/useVirtualScrollX';
 import {
   BaseTableCellParams, RowspanColspan, TableRowData, TdBaseTableProps,
 } from './type';
@@ -14,6 +15,7 @@ import useClassName from './hooks/useClassName';
 import { Styles } from '../common';
 
 export interface TFootProps {
+  virtualXColumns?: VirtualXRenderItem[];
   rowKey: string;
   // 是否固定表头
   isFixedHeader: boolean;
@@ -33,6 +35,7 @@ export default defineComponent({
   name: 'TFoot',
 
   props: {
+    virtualXColumns: Array as PropType<TFootProps['virtualXColumns']>,
     rowKey: String,
     isFixedHeader: Boolean,
     rowAndColFixedPosition: Map as PropType<TFootProps['rowAndColFixedPosition']>,
@@ -84,39 +87,41 @@ export default defineComponent({
         { row, rowIndex, type: 'foot' },
         this.rowKey || 'id',
       );
-      return (
-        <tr key={rowIndex} attrs={trAttributes} class={customClasses}>
-          {this.columns.map((col, colIndex) => {
-            const cellSpans: RowspanColspan = {};
-            let spanState = null;
-            if (this.skipSpansMap.size) {
-              const cellKey = getCellKey(row, this.rowKey, col.colKey, colIndex);
-              spanState = this.skipSpansMap.get(cellKey) || {};
-              spanState?.rowspan > 1 && (cellSpans.rowspan = spanState.rowspan);
-              spanState?.colspan > 1 && (cellSpans.colspan = spanState.colspan);
-              if (spanState.skipped) return null;
-            }
-            const tdStyles = getColumnFixedStyles(
+      const renderFootCell = (col: TFootProps['columns'][number], colIndex: number) => {
+        const cellSpans: RowspanColspan = {};
+        let spanState = null;
+        if (this.skipSpansMap.size) {
+          const cellKey = getCellKey(row, this.rowKey, col.colKey, colIndex);
+          spanState = this.skipSpansMap.get(cellKey) || {};
+          spanState?.rowspan > 1 && (cellSpans.rowspan = spanState.rowspan);
+          spanState?.colspan > 1 && (cellSpans.colspan = spanState.colspan);
+          if (spanState.skipped) return null;
+        }
+        const tdStyles = getColumnFixedStyles(col, colIndex, this.rowAndColFixedPosition, this.tableColFixedClasses);
+        const style: Styles = { ...tdStyles.style };
+        if (this.thWidthList?.[col.colKey]) {
+          style.width = `${this.thWidthList[col.colKey]}px`;
+        }
+        return (
+          <td attrs={{ key: col.colKey, ...cellSpans }} class={tdStyles.classes} style={style}>
+            {this.renderTFootCell({
+              row,
+              rowIndex,
               col,
               colIndex,
-              this.rowAndColFixedPosition,
-              this.tableColFixedClasses,
-            );
-            const style: Styles = { ...tdStyles.style };
-            if (this.thWidthList?.[col.colKey]) {
-              style.width = `${this.thWidthList[col.colKey]}px`;
-            }
-            return (
-              <td attrs={{ key: col.colKey, ...cellSpans }} class={tdStyles.classes} style={style}>
-                {this.renderTFootCell({
-                  row,
-                  rowIndex,
-                  col,
-                  colIndex,
-                })}
-              </td>
-            );
-          })}
+            })}
+          </td>
+        );
+      };
+      return (
+        <tr key={rowIndex} attrs={trAttributes} class={customClasses}>
+          {this.virtualXColumns
+            ? this.virtualXColumns.map((item) => item.type === 'placeholder' ? (
+                  <td key={item.key} data-virtual-x-placeholder="true" style={VIRTUAL_X_PLACEHOLDER_STYLE}></td>
+            ) : (
+              renderFootCell(item.col, item.colIndex)
+            ))
+            : this.columns.map(renderFootCell)}
         </tr>
       );
     });
@@ -127,7 +132,7 @@ export default defineComponent({
       <tfoot ref="tFooterRef" class={theadClasses}>
         {footerSummary && (
           <tr class={this.tableFullRowClasses.base}>
-            <td colspan={this.columns.length}>
+            <td colspan={this.virtualXColumns?.length || this.columns.length}>
               <div class={this.tableFullRowClasses.innerFullElement}>{footerSummary}</div>
             </td>
           </tr>
