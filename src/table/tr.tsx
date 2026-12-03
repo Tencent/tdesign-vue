@@ -14,6 +14,7 @@ import {
 } from 'lodash-es';
 import { CreateElement } from 'vue';
 import { ScopedSlotReturnValue } from 'vue/types/vnode';
+import { VirtualXRenderItem, VIRTUAL_X_PLACEHOLDER_STYLE } from './hooks/useVirtualScrollX';
 import { formatClassNames, formatRowAttributes, formatRowClassNames } from './utils';
 import { getRowFixedStyles, getColumnFixedStyles } from './hooks/useFixed';
 import { RowAndColFixedPosition } from './interface';
@@ -68,6 +69,7 @@ export const TABLE_PROPS = [
 export type TrPropsKeys = (typeof TABLE_PROPS)[number];
 
 export interface TrProps extends TrCommonProps {
+  virtualXColumns?: VirtualXRenderItem[];
   row: TableRowData;
   rowIndex: number;
   ellipsisOverlayClassName?: string;
@@ -147,6 +149,7 @@ export default defineComponent({
   name: 'TR',
 
   props: {
+    virtualXColumns: Array as PropType<TrProps['virtualXColumns']>,
     row: Object as PropType<TableRowData>,
     rowIndex: Number,
     ellipsisOverlayClassName: String,
@@ -332,7 +335,7 @@ export default defineComponent({
     const {
       row, rowIndex, dataLength, rowAndColFixedPosition,
     } = this;
-    const columnVNodeList = this.columns?.map((col, colIndex) => {
+    const renderColumnCell = (col: TrProps['columns'][number], colIndex: number) => {
       const cellSpans: RowspanColspan = {};
       const params = {
         row,
@@ -355,7 +358,14 @@ export default defineComponent({
         cellSpans,
         cellEmptyContent: this.cellEmptyContent,
       });
-    });
+    };
+    const columnVNodeList = this.virtualXColumns
+      ? this.virtualXColumns.map((item) => item.type === 'placeholder' ? (
+            <td key={item.key} data-virtual-x-placeholder="true" style={VIRTUAL_X_PLACEHOLDER_STYLE}></td>
+      ) : (
+        renderColumnCell(item.col, item.colIndex)
+      ))
+      : this.columns?.map(renderColumnCell);
     const attrs = this.trAttributes || {};
     return (
       <tr
