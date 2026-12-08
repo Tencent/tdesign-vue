@@ -1,13 +1,15 @@
-import { defineComponent, computed, ref } from '@vue/composition-api';
-import { isString, omit } from 'lodash-es';
+import {
+  defineComponent, computed, getCurrentInstance, ref,
+} from '@vue/composition-api';
+import { isString } from 'lodash-es';
+import type { VNode } from 'vue';
 import TLoading from '../loading';
-import TListItem from './list-item';
 import props from './props';
 import { LOAD_MORE, LOADING } from './const';
 import { useConfig, usePrefixClass, useCommonClassName } from '../hooks/useConfig';
 import useListVirtualScroll from './hooks/useListVirtualScroll';
 import { renderTNodeJSX } from '../utils/render-tnode';
-import useListItems from './hooks/useListItem';
+import getListItems from './hooks/useListItem';
 import type { TdListProps } from './type';
 
 export default defineComponent({
@@ -19,7 +21,15 @@ export default defineComponent({
     const { globalConfig } = useConfig('list');
     const componentName = usePrefixClass('list');
     const { SIZE } = useCommonClassName();
-    const { listItems } = useListItems();
+    const { proxy } = getCurrentInstance();
+    // Keep scroll metadata separate from the slot nodes, which Vue replaces on updates.
+    const virtualRows = ref(getListItems(proxy.$slots.default).map((_, index) => ({ index })));
+
+    const syncVirtualRows = (items: VNode[]) => {
+      if (virtualRows.value.length !== items.length) {
+        virtualRows.value = items.map((_, index) => ({ index }));
+      }
+    };
     const listClass = computed(() => [
       `${componentName.value}`,
       SIZE.value[props.size],
@@ -39,7 +49,7 @@ export default defineComponent({
     } = useListVirtualScroll(
       props.scroll,
       listRef,
-      listItems,
+      virtualRows,
     );
     const handleScroll = (e: WheelEvent) => {
       const listElement = e.target as HTMLElement;
@@ -73,10 +83,15 @@ export default defineComponent({
       cursorStyle,
       listStyle,
       isVirtualScroll,
+      syncVirtualRows,
     };
   },
 
   render() {
+    const defaultContent = renderTNodeJSX(this, 'default');
+    const listItems = this.scroll?.type === 'virtual' ? getListItems(defaultContent || []) : [];
+    if (this.scroll?.type === 'virtual') this.syncVirtualRows(listItems);
+
     const {
       isVirtualScroll, cursorStyle, listStyle, componentName, globalConfig, virtualConfig,
     } = this;
@@ -112,13 +127,11 @@ export default defineComponent({
           <div>
             <div style={cursorStyle}></div>
             <ul class={`${componentName}__inner`} style={listStyle}>
-              {virtualConfig.visibleData.value.map((item) => (
-                <TListItem {...omit(item, 'slots')} scopedSlots={{ default: item.slots }}></TListItem>
-              ))}
+              {virtualConfig.visibleData.value.map(({ index }) => listItems[index])}
             </ul>
           </div>
         ) : (
-          <ul class={`${componentName}__inner`}>{renderTNodeJSX(this, 'default')}</ul>
+          <ul class={`${componentName}__inner`}>{defaultContent}</ul>
         )}
         {propsFooterContent ? <div class={`${componentName}__footer`}>{propsFooterContent}</div> : null}
         <div class={this.loadingClass} onClick={this.handleLoadMore}>
