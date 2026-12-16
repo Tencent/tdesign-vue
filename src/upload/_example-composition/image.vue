@@ -22,7 +22,7 @@
     <t-space>
       <t-upload
         ref="uploadRef1"
-        action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         v-model="file1"
         :disabled="disabled"
         :autoUpload="autoUpload"
@@ -41,7 +41,7 @@
 
       <t-upload
         ref="uploadRef2"
-        action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         v-model="fileFail"
         :disabled="disabled"
         :autoUpload="autoUpload"
@@ -55,7 +55,7 @@
 
     <t-upload
       ref="uploadRef3"
-      action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+      action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
       v-model="file2"
       :disabled="disabled"
       :autoUpload="autoUpload"
@@ -71,7 +71,7 @@
     <!-- if you want to hide image name, set .t-upload__card-name { display: none } -->
     <t-upload
       ref="uploadRef4"
-      action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+      action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
       v-model="files"
       :sizeLimit="sizeLimit"
       :abridgeName="abridgeName"

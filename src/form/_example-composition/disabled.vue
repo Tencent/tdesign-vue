@@ -53,7 +53,7 @@
       </t-form-item>
       <t-form-item label="头像" name="avatar">
         <t-upload
-          action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+          action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
           v-model="formData.avatar"
           theme="image"
           tips="请选择单张图片文件上传"
