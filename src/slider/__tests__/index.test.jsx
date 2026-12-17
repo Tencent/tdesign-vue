@@ -48,6 +48,21 @@ describe('Slider', () => {
       expect(wrapper.find('.t-slider').attributes('aria-valuemax')).toBe('50');
       expect(wrapper.find('.t-slider').attributes('aria-valuemin')).toBe('10');
     });
+    it('shows step ticks when showStep is enabled', async () => {
+      const wrapper = mount(Slider, {
+        propsData: {
+          min: 0, max: 100, step: 10, defaultValue: 0,
+        },
+      });
+      expect(wrapper.findAll('.t-slider__stop')).toHaveLength(0);
+
+      await wrapper.setProps({ showStep: true });
+
+      const stops = wrapper.findAll('.t-slider__stop');
+      expect(stops).toHaveLength(9);
+      expect(stops.at(0).element.style.left).toBe('10%');
+      expect(stops.at(8).element.style.left).toBe('90%');
+    });
     it('layout', () => {
       const wrapper = mount({
         render() {

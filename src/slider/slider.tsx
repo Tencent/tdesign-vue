@@ -31,6 +31,7 @@ export default mixins(classPrefixMixins).extend({
   },
   props: {
     ...props,
+    showStep: Boolean,
   },
   components: {
     TSliderMark,
@@ -52,7 +53,6 @@ export default mixins(classPrefixMixins).extend({
       inputFormat: null,
       inputPlaceholder: '',
       inputTheme: 'column',
-      showSteps: false,
       // 表单控制禁用态时的变量
       formDisabled: undefined,
     };
@@ -100,12 +100,13 @@ export default mixins(classPrefixMixins).extend({
       const {
         min, max, rangeDiff, step,
       } = this;
-      if (!this.showSteps || min > max) return [];
-      if (this.step === 0) {
+      if (!this.showStep || min >= max) return [];
+      if (step === 0) {
         console.warn('[Element Warn][Slider]step should not be 0.');
         return [];
       }
       const stepCount = rangeDiff / step;
+      if (!Number.isFinite(stepCount)) return [];
       const stepWidth = (100 * step) / rangeDiff;
       const result = [];
       for (let i = 1; i < stepCount; i++) {
@@ -457,12 +458,11 @@ export default mixins(classPrefixMixins).extend({
               ></TSliderButton>
             )}
 
-            {this.showSteps && (
+            {this.showStep && (
               <div class={`${this.componentName}__stops`}>
-                {this.steps.map((item: any, key) => {
-                  if (item.position === 0 || item.position === 100) return null;
-                  return <div class={`${this.componentName}__stop`} key={key} style={this.getStopStyle(item)}></div>;
-                })}
+                {this.steps.map((position) => (
+                  <div class={`${this.componentName}__stop`} key={position} style={this.getStopStyle(position)}></div>
+                ))}
               </div>
             )}
             {masks}
