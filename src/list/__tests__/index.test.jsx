@@ -102,6 +102,29 @@ describe('List', () => {
     });
   });
   describe('@event', () => {
+    it('preserves ListItem click handlers and dynamic classes under virtual scrolling', async () => {
+      const onClick = vi.fn();
+      const onNativeClick = vi.fn();
+      const wrapper = mount({
+        data: () => ({ active: false }),
+        render(h) {
+          const items = ['first', 'second'].map((label) => h(ListItem, {
+            key: label,
+            class: { active: this.active && label === 'first' },
+            on: { click: onClick },
+            nativeOn: { click: onNativeClick },
+          }, [label]));
+          return <List scroll={{ type: 'virtual', threshold: 1 }} style={{ height: '160px' }}>{items}</List>;
+        },
+      });
+
+      await wrapper.find('li').trigger('click');
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onNativeClick).toHaveBeenCalledTimes(1);
+
+      await wrapper.setData({ active: true });
+      expect(wrapper.find('li').classes()).toContain('active');
+    });
     it('@scroll', () => {
       const fn = vi.fn();
       const wrapper = mount({
