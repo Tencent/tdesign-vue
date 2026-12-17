@@ -460,7 +460,7 @@ module.exports = {
   upload: {
     panelStr: `const panelList = [{label: 'upload', value: 'upload'}];`,
     render: {
-      upload: `<t-upload action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo" v-bind="configProps" />`,
+      upload: `<t-upload action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo" v-bind="configProps" />`,
     },
   },
   avatar: {
