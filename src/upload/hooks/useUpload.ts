@@ -272,8 +272,9 @@ export default function useUpload(props: TdUploadProps, context: SetupContext) {
    * @param toFiles 本地上传的文件列表
    */
   function uploadFiles(toFiles?: UploadFile[]) {
-    const notUploadedFiles = uploadValue.value.filter((t) => t.status !== 'success');
-    const files = autoUpload.value ? toFiles || toUploadFiles.value : notUploadedFiles;
+    const files = toFiles ?? (
+      autoUpload.value ? toUploadFiles.value : uploadValue.value.filter((file) => file.status !== 'success')
+    );
     if (!files || !files.length) return;
     uploading.value = true;
     xhrReq.value = [];
