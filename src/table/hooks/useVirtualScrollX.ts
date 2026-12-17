@@ -92,7 +92,7 @@ export default function useVirtualScrollX(
 
   const isVirtualScrollX = computed(() => {
     const { scroll, columns, tableLayout } = params.value;
-    if (scroll?.type !== 'virtual' || !scroll.horizontal || !columns?.length) return false;
+    if (scroll?.type !== 'virtual' || scroll.direction !== 'horizontal' || !columns?.length) return false;
     const threshold = scroll.columnThreshold ?? DEFAULT_VIRTUAL_X_COLUMN_THRESHOLD;
     if (columns.length <= threshold) return false;
     // 列宽由内容决定、多级表头、合并单元格、列宽调整、列拖拽排序等场景，暂不支持横向虚拟滚动

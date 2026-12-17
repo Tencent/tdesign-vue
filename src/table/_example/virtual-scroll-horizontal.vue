@@ -2,7 +2,10 @@
   <!-- 表格外层需要限制宽度（如 width: 100%），保证表格内容区域出现横向滚动条，横向虚拟滚动才能生效 -->
   <div class="tdesign-demo-block-column" style="width: 100%">
     <t-space align="center" break-line>
-      <t-checkbox v-model="horizontal">开启横向虚拟滚动</t-checkbox>
+      <t-radio-group v-model="direction">
+        <t-radio-button value="vertical">纵向虚拟滚动</t-radio-button>
+        <t-radio-button value="horizontal">横向虚拟滚动</t-radio-button>
+      </t-radio-group>
       <t-radio-group v-model="columnCount" variant="default-filled">
         <t-radio-button v-for="count in columnCountOptions" :key="count" :value="count">{{ count }} 列</t-radio-button>
       </t-radio-group>
@@ -14,7 +17,7 @@
       }}</b>
     </div>
     <!--
-      1. scroll.type 为 virtual 时，设置 scroll.horizontal 为 true 即可开启横向虚拟滚动（列虚拟滚动）
+      1. scroll.type 为 virtual 时，设置 scroll.direction 为 'horizontal' 即可开启横向虚拟滚动（列虚拟滚动）
       2. 横向虚拟滚动依赖列宽计算列位置，请尽量为每一列设置数字或像素宽度
       3. 当列数量小于或等于 scroll.columnThreshold（默认 30）时，不会开启横向虚拟滚动
       4. scroll.columnBufferSize 表示可视区域左右两侧额外渲染的列数，默认 5
@@ -41,7 +44,7 @@ import {
 import type { TableProps, PrimaryTableInstanceFunctions } from 'tdesign-vue';
 
 const columnCountOptions = [100, 300, 1000];
-const horizontal = ref(true);
+const direction = ref<TableProps['scroll']['direction']>('horizontal');
 const columnCount = ref(300);
 const tableRef = ref<PrimaryTableInstanceFunctions>(null);
 const wrapperRef = ref<HTMLDivElement>(null);
@@ -53,7 +56,7 @@ const scroll = computed<TableProps['scroll']>(() => ({
   bufferSize: 10,
   isFixedRowHeight: true,
   // 开启横向虚拟滚动
-  horizontal: horizontal.value,
+  direction: direction.value,
   columnBufferSize: 5,
 }));
 
@@ -117,7 +120,7 @@ const scrollToColumn = () => {
   tableRef.value.scrollColumnIntoView(`field${targetColumnIndex.value}`);
 };
 
-watch([horizontal, columnCount], delayUpdateRenderedCellCount);
+watch([direction, columnCount], delayUpdateRenderedCellCount);
 
 onMounted(delayUpdateRenderedCellCount);
 </script>
