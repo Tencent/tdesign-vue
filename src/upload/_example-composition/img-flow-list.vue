@@ -9,7 +9,7 @@
       <t-checkbox v-model="showUploadButton"> Show UploadButton Or CancelUploadButton </t-checkbox>
     </t-space>
     <br />
-    <!-- action 上传地址，使用组件内部上传逻辑，action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo" -->
+    <!-- action 上传地址，使用组件内部上传逻辑，action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo" -->
     <!-- request-method 自定义上传方法，自定义上传逻辑 -->
     <!-- auto-upload=false, `uploadButton` and `cancelUploadButton` support ButtonProps; also support slot-->
     <t-upload
@@ -30,7 +30,7 @@
       @drop="onDrop"
     ></t-upload>
 
-    <!-- action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo" -->
+    <!-- action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo" -->
     <!-- request-method 自定义上传方法，自定义上传逻辑 -->
     <!-- <t-upload
       v-model="files"
