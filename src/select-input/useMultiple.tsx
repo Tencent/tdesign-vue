@@ -91,6 +91,7 @@ export default function useMultiple(props: TdSelectInputProps, context: SetupCon
       value: tags.value,
       inputValue: tInputValue.value || '',
       inputProps: {
+        autofocus: props.autofocus,
         readonly: !props.allowInput || props.readonly,
         inputClass: {
           [`${classPrefix.value}-input--focused`]: p.popupVisible,
