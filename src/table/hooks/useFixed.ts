@@ -236,6 +236,7 @@ export default function useFixed(
       const thList = trList[i].children;
       for (let j = 0, thLen = thList.length; j < thLen; j++) {
         const th = thList[j] as HTMLElement;
+        if (th.dataset.virtualXPlaceholder) continue;
         const colKey = th.dataset.colkey;
         if (!colKey) {
           log.warn('Table', `${th.innerText} missing colKey. colKey is required for fixed column feature.`);
@@ -396,6 +397,7 @@ export default function useFixed(
       // second for used for multiple row header
       for (let j = 0, thLen = thList.length; j < thLen; j++) {
         const th = thList[j] as HTMLElement;
+        if (th.dataset.virtualXPlaceholder) continue;
         const colKey = th.dataset.colkey;
         widthMap[colKey] = th.getBoundingClientRect().width;
       }

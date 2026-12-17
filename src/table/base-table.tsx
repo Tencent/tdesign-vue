@@ -10,6 +10,7 @@ import {
   toRefs,
 } from '@vue/composition-api';
 import { get, isFunction, pick } from 'lodash-es';
+import useVirtualScrollX from './hooks/useVirtualScrollX';
 import props from './base-table-props';
 import useTableHeader from './hooks/useTableHeader';
 import useColumnResize from './hooks/useColumnResize';
@@ -251,6 +252,19 @@ export default defineComponent({
     }));
     const virtualConfig = useVirtualScroll(tableContentRef, virtualScrollParams);
 
+    const virtualXConfig = useVirtualScrollX(
+      tableContentRef,
+      computed(() => ({
+        scroll: props.scroll,
+        columns: finalColumns.value,
+        tableLayout: props.tableLayout,
+        isMultipleHeader: isMultipleHeader.value,
+        hasRowspanAndColspan: Boolean(props.rowspanAndColspan || props.rowspanAndColspanInFooter),
+        columnResizable: Boolean(columnResizable.value),
+        thDraggable: props.thDraggable,
+      })),
+    );
+
     let lastScrollY = 0;
     const onInnerVirtualScroll = (e: WheelEvent) => {
       const target = (e.target || e.srcElement) as HTMLElement;
@@ -263,6 +277,8 @@ export default defineComponent({
         updateColumnFixedShadow(target);
       }
       lastScrollY = top;
+      virtualXConfig.isVirtualScrollX.value && virtualXConfig.handleScroll();
+      onHorizontalScroll(target);
       emitScrollEvent(e);
     };
 
@@ -275,7 +291,18 @@ export default defineComponent({
     // 对外暴露方法，修改时需谨慎（expose）
     const scrollColumnIntoView = (colKey: string) => {
       if (!tableContentRef.value) return;
+      if (virtualXConfig.isVirtualScrollX.value) {
+        const index = finalColumns.value.findIndex((col) => col.colKey === colKey);
+        if (index < 0) return;
+        let left = 0;
+        for (let i = 0; i < index; i++) {
+          if (finalColumns.value[i].fixed !== 'left') left += virtualXConfig.columnWidthList.value[i];
+        }
+        virtualXConfig.scrollToLeft(left);
+        return;
+      }
       const thDom = tableContentRef.value.querySelector(`th[data-colkey="${colKey}"]`);
+      if (!thDom) return;
       const fixedThDom = tableContentRef.value.querySelectorAll('th.t-table__cell--fixed-left');
       let totalWidth = 0;
       for (let i = 0, len = fixedThDom.length; i < len; i++) {
@@ -346,6 +373,7 @@ export default defineComponent({
 
     return {
       virtualConfig,
+      virtualXColumns: virtualXConfig.renderColumns,
       scrollToElement,
       columnResizable,
       thList,
@@ -417,6 +445,18 @@ export default defineComponent({
 
   methods: {
     renderColGroup(columns: BaseTableCol<TableRowData>[], isAffixHeader = true) {
+      if (this.virtualXColumns) {
+        return (
+          <colgroup>
+            {this.virtualXColumns.map((item) => (
+              <col
+                key={item.type === 'placeholder' ? item.key : item.col.colKey}
+                style={{ width: `${item.width}px` }}
+              />
+            ))}
+          </colgroup>
+        );
+      }
       return (
         <colgroup>
           {columns.map((col) => {
@@ -440,6 +480,7 @@ export default defineComponent({
 
     getHeadProps(isAffixHeader = true) {
       const headProps = {
+        virtualXColumns: this.virtualXColumns,
         isFixedHeader: this.isFixedHeader,
         showColumnShadow: this.showColumnShadow,
         thDraggable: this.thDraggable,
@@ -540,6 +581,7 @@ export default defineComponent({
             >
               {this.renderColGroup(columns, true)}
               <TFoot
+                virtualXColumns={this.virtualXColumns}
                 rowKey={this.rowKey}
                 scopedSlots={this.$scopedSlots}
                 isFixedHeader={this.isFixedHeader}
@@ -611,6 +653,7 @@ export default defineComponent({
       thDraggable: this.thDraggable,
       data: this.virtualConfig.isVirtualScroll.value ? this.virtualConfig.visibleData.value : data,
       virtualConfig: this.virtualConfig,
+      virtualXColumns: this.virtualXColumns,
       columns,
       tableElm: this.tableRef,
       tableContentElm: this.tableContentRef,
@@ -657,6 +700,7 @@ export default defineComponent({
           {this.showHeader && <THead scopedSlots={this.$scopedSlots} props={this.getHeadProps(false)} />}
           <TBody ref="tableBodyRef" scopedSlots={this.$scopedSlots} props={tableBodyProps} on={tBodyListener} />
           <TFoot
+            virtualXColumns={this.virtualXColumns}
             rowKey={this.rowKey}
             scopedSlots={this.$scopedSlots}
             isFixedHeader={this.isFixedHeader}
