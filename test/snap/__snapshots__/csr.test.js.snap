@@ -127325,39 +127325,50 @@ exports[`csr snapshot test > csr test ./src/table/_example/virtual-scroll-horizo
     <div
       class="t-space-item"
     >
-      <label
-        class="t-checkbox t-is-checked"
-        tabindex="0"
+      <div
+        class="t-radio-group t-size-m t-radio-group__outline"
       >
-        <input
-          class="t-checkbox__former"
-          tabindex="-1"
-          type="checkbox"
-          value=""
-        />
-        <span
-          class="t-checkbox__input"
+        <label
+          class="t-radio-button"
+          tabindex="0"
         >
-          <svg
-            class="t-icon t-icon-check-1"
-            fill="none"
-            height="1em"
-            style="fill: none;"
-            viewBox="0 0 24 24"
-            width="1em"
+          <input
+            class="t-radio-button__former"
+            data-value="'vertical'"
+            tabindex="-1"
+            type="radio"
+            value="vertical"
+          />
+          <span
+            class="t-radio-button__input"
+          />
+          <span
+            class="t-radio-button__label"
           >
-            <path
-              d="M21.6157 7.91232L11.3862 18.1418C11.0581 18.4699 10.6129 18.6544 10.1489 18.6545C9.6848 18.6545 9.23883 18.47 8.91064 18.1418L2.67529 11.9065L5.1499 9.43185L10.1479 14.4289L19.1411 5.43771L21.6157 7.91232Z"
-              fill="currentColor"
-            />
-          </svg>
-        </span>
-        <span
-          class="t-checkbox__label"
+            纵向虚拟滚动
+          </span>
+        </label>
+        <label
+          class="t-radio-button t-is-checked"
+          tabindex="0"
         >
-          开启横向虚拟滚动
-        </span>
-      </label>
+          <input
+            class="t-radio-button__former"
+            data-value="'horizontal'"
+            tabindex="-1"
+            type="radio"
+            value="horizontal"
+          />
+          <span
+            class="t-radio-button__input"
+          />
+          <span
+            class="t-radio-button__label"
+          >
+            横向虚拟滚动
+          </span>
+        </label>
+      </div>
     </div>
     <div
       class="t-space-item"
