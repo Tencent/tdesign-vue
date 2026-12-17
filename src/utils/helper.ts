@@ -44,10 +44,8 @@ export function getBackgroundColor(color: string | string[] | LinearGradient): s
     return color;
   }
   if (Array.isArray(color)) {
-    if (color[0] && color[0][0] === '#') {
-      color.unshift('90deg');
-    }
-    return `linear-gradient( ${color.join(',')} )`;
+    const colors = color[0] && color[0][0] === '#' ? ['90deg', ...color] : color;
+    return `linear-gradient( ${colors.join(',')} )`;
   }
   const {
     from, to, direction = 'to right', ...rest
