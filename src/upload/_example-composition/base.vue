@@ -25,7 +25,7 @@
       <t-upload
         ref="uploadRef1"
         v-model="files1"
-        action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         :placeholder="multiple ? '文件数量不超过 5 个' : '要求文件大小在 1M 以内'"
         :multiple="multiple"
         :auto-upload="autoUpload"

@@ -1,7 +1,7 @@
 <template>
   <div>
     <t-upload
-      action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+      action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
       :tips="tips"
       v-model="files"
       theme="custom"

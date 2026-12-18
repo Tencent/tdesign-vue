@@ -24,7 +24,7 @@
         :data="{ extra_data: 123, file_name: 'certificate' }"
         :abridgeName="[10, 8]"
         draggable
-        action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         @cancel-upload="onCancelUpload"
         @remove="onRemove"
       />
@@ -37,7 +37,7 @@
         :abridgeName="[10, 8]"
         :formatResponse="formatResponse"
         draggable
-        action="https://service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+        action="https://1257786608-c2bvwjpbxx.ap-guangzhou.tencentscf.com/api/upload-demo"
         @dragenter="onDragenter"
         @dragleave="onDragleave"
         @drop="onDrop"
