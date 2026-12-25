@@ -19,6 +19,16 @@ export interface MarkItem {
   position: number;
   mark: string | number | TNode<{ value: number }>;
 }
+
+type RangeDrag = {
+  pointerId: number;
+  start: number;
+  size: number;
+  low: number;
+  high: number;
+  offset: number;
+};
+
 interface SliderButtonType extends Vue {
   setPosition: (param: number) => {};
 }
@@ -47,6 +57,8 @@ export default mixins(classPrefixMixins).extend({
       secondValue: 0,
       prevValue: 0,
       dragging: false,
+      rangeDrag: null as RangeDrag,
+      suppressTrackClick: false,
       sliderSize: 1,
       inputDecimalPlaces: 0,
       inputFormat: null,
@@ -60,6 +72,9 @@ export default mixins(classPrefixMixins).extend({
   computed: {
     tDisabled(): boolean {
       return this.formDisabled || this.disabled;
+    },
+    canDragRange(): boolean {
+      return this.range && this.rangeDraggable && !this.tDisabled;
     },
     containerClass(): ClassName {
       return [`${this.componentName}__container`, { 'is-vertical': this.vertical }];
@@ -186,6 +201,9 @@ export default mixins(classPrefixMixins).extend({
     },
   },
   watch: {
+    canDragRange(enabled: boolean) {
+      if (!enabled) this.rangeDrag = null;
+    },
     value(newVal: SliderValue) {
       if (this.dragging === true) return;
       if (Array.isArray(newVal) && this.range) {
@@ -276,6 +294,81 @@ export default mixins(classPrefixMixins).extend({
         button = this.firstValue > this.secondValue ? 'button1' : 'button2';
       }
       (this.$refs[button] as SliderButtonType).setPosition(percent);
+    },
+    startRangeDrag(event: PointerEvent) {
+      if (event.button !== 0 || event.isPrimary === false || this.rangeDrag) return;
+      this.suppressTrackClick = false;
+      const { width, height } = (this.$refs.slider as HTMLElement).getBoundingClientRect();
+      const size = this.vertical ? height : width;
+      if (!size || this.rangeDiff <= 0 || this.step <= 0) return;
+
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+      this.rangeDrag = {
+        pointerId: event.pointerId,
+        start: this.vertical ? -event.clientY : event.clientX,
+        size,
+        low: this.minValue,
+        high: this.maxValue,
+        offset: 0,
+      };
+    },
+    moveRange(event: PointerEvent) {
+      const drag = this.rangeDrag;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      const distance = (this.vertical ? -event.clientY : event.clientX) - drag.start;
+      // 点击时允许轻微抖动，拖动后忽略浏览器合成的 click。
+      if (!this.suppressTrackClick && Math.abs(distance) < 3) return;
+      this.suppressTrackClick = true;
+
+      // 相对按下时的区间计算同一个偏移量，触及边界也保持区间长度。
+      const delta = Math.round(((distance / drag.size) * this.rangeDiff) / this.step) * this.step;
+      const offset = formatPrecision(
+        Math.max(this.min - drag.low, Math.min(this.max - drag.high, delta)),
+        this.precision,
+      );
+      if (offset === drag.offset) return;
+      drag.offset = offset;
+      this.emitChange([drag.low + offset, drag.high + offset]);
+    },
+    endRangeDrag(event: PointerEvent) {
+      const drag = this.rangeDrag;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      this.rangeDrag = null;
+      if (
+        event.type === 'pointerup'
+        && drag.offset !== 0
+        && (this.minValue !== drag.low || this.maxValue !== drag.high)
+      ) {
+        this.emitChangeEnd();
+      }
+    },
+    renderTrack(): VNode {
+      const trackClass = `${this.componentName}__track`;
+      if (!this.canDragRange) return <div class={trackClass} style={this.barStyle} />;
+
+      return (
+        <div
+          class={trackClass}
+          style={{
+            ...this.barStyle,
+            cursor: this.rangeDrag ? 'grabbing' : 'grab',
+            touchAction: this.vertical ? 'pan-x' : 'pan-y',
+          }}
+          onPointerdown={this.startRangeDrag}
+          onPointermove={this.moveRange}
+          onPointerup={this.endRangeDrag}
+          onPointercancel={this.endRangeDrag}
+          onLostpointercapture={this.endRangeDrag}
+          onClick={(event: MouseEvent) => {
+            if (this.suppressTrackClick) {
+              event.stopPropagation();
+              this.suppressTrackClick = false;
+            }
+          }}
+        >
+          <span style={{ position: 'absolute', inset: this.vertical ? '0 -8px' : '-8px 0' }} />
+        </div>
+      );
     },
     // 全局点击
     onSliderClick(event: MouseEvent): void {
@@ -425,7 +518,7 @@ export default mixins(classPrefixMixins).extend({
           tooltip-props={this.tooltipProps}
         >
           <div class={this.sliderRailClass} style={this.runwayStyle} onClick={this.onSliderClick} ref="slider">
-            <div class={`${this.componentName}__track`} style={this.barStyle}></div>
+            {this.renderTrack()}
             <TSliderButton
               vertical={vertical}
               value={range ? this.firstValue : this.prevValue}

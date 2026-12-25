@@ -116434,8 +116434,12 @@ exports[`csr snapshot test > csr test ./src/slider/_example/step.vue 1`] = `
         >
           <div
             class="t-slider__track"
-            style="width: 0%; left: 0%;"
-          />
+            style="width: 0%; left: 0%; cursor: grab;"
+          >
+            <span
+              style="position: absolute; inset: -8px 0;"
+            />
+          </div>
           <div
             class="t-slider__button-wrapper"
             show-tooltip="true"

@@ -1867,6 +1867,7 @@
       "max",
       "min",
       "range",
+      "range-draggable",
       "show-step",
       "step",
       "tooltip-props",

@@ -15590,6 +15590,13 @@
               "default": "0"
             },
             {
+              "name": "range-draggable",
+              "description": "Allow dragging the selected range without changing its length. Only applies when `range` is enabled\n\n双游标模式下是否允许拖动选中区间，保持区间长度不变",
+              "doc-url": "https://tdesign.tencent.com/vue/components/slider?tab=api#slider-props",
+              "type": "boolean",
+              "default": "false"
+            },
+            {
               "name": "direction",
               "description": "轮播滑动方向，包括横向滑动和纵向滑动两个方向",
               "doc-url": "https://tdesign.tencent.com/vue/components/swiper?tab=api#swiper-props",
