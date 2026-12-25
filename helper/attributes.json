@@ -6402,6 +6402,10 @@
     "type": "Boolean",
     "description": "双游标滑块\n\ndefault: false\n\n[docs](https://tdesign.tencent.com/vue/components/slider?tab=api#slider-props)"
   },
+  "t-slider/range-draggable": {
+    "type": "Boolean",
+    "description": "Allow dragging the selected range without changing its length. Only applies when `range` is enabled\n\n双游标模式下是否允许拖动选中区间，保持区间长度不变\n\ndefault: false\n\n[docs](https://tdesign.tencent.com/vue/components/slider?tab=api#slider-props)"
+  },
   "t-slider/show-step": {
     "type": "Boolean",
     "description": "控制步长刻度值显示\n\ndefault: false\n\n[docs](https://tdesign.tencent.com/vue/components/slider?tab=api#slider-props)"

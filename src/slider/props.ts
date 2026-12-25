@@ -45,6 +45,8 @@ export default {
   },
   /** 双游标滑块 */
   range: Boolean,
+  /** 双游标模式下是否允许拖动选中区间，保持区间长度不变 */
+  rangeDraggable: Boolean,
   /** 步长 */
   step: {
     type: Number,
